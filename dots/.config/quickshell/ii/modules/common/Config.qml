@@ -212,7 +212,14 @@ Singleton {
                 }
                 property string wallpaperPath: ""
                 property string thumbnailPath: ""
+                property bool videoAudio: false
                 property bool hideWhenFullscreen: true
+                property string fillMode: "cover"
+                property bool rotationEnabled: false
+                property int rotationIntervalMinutes: 60
+                property string advanceOrder: "random"
+                property string advancePool: "all"
+                property int videoLoops: 0
                 property JsonObject parallax: JsonObject {
                     property bool vertical: false
                     property bool autoVertical: false
@@ -220,6 +227,17 @@ Singleton {
                     property real workspaceZoom: 1.07 // Relative to wallpaper size
                     property bool enableSidebar: false
                     property real widgetsFactor: 1.2
+                }
+                property JsonObject transition: JsonObject {
+                    property string type: "fade"
+                    property int duration: 1000
+                    property int waveCount: 0
+                    property int stripeCount: 0
+                    property int honeycombSize: 1
+                    property string fillColor: "#000000"
+                    property string interrupt: "freeze"
+                    property string interruptReplay: "same"
+                    property string easing: "inOutCubic"
                 }
             }
 

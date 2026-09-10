@@ -163,49 +163,7 @@ MouseArea {
                         Layout.margins: 4
                         implicitWidth: 140
                         clip: true
-                        model: [
-                            {
-                                icon: "home",
-                                name: "Home",
-                                path: Directories.home
-                            },
-                            {
-                                icon: "docs",
-                                name: "Documents",
-                                path: Directories.documents
-                            },
-                            {
-                                icon: "download",
-                                name: "Downloads",
-                                path: Directories.downloads
-                            },
-                            {
-                                icon: "image",
-                                name: "Pictures",
-                                path: Directories.pictures
-                            },
-                            {
-                                icon: "movie",
-                                name: "Videos",
-                                path: Directories.videos
-                            },
-                            {
-                                icon: "",
-                                name: "---",
-                                path: "INTENTIONALLY_INVALID_DIR"
-                            },
-                            {
-                                icon: "wallpaper",
-                                name: "Wallpapers",
-                                path: `${Directories.pictures}/Wallpapers`
-                            },
-                            ...(Config.options.policies.weeb === 1 ? [
-                                    {
-                                        icon: "favorite",
-                                        name: "Homework",
-                                        path: `${Directories.pictures}/homework`
-                                    }
-                                ] : []),]
+                        model: Wallpapers.wallpaperDirEntries
                         delegate: RippleButton {
                             id: quickDirButton
                             required property var modelData
@@ -214,8 +172,8 @@ MouseArea {
                                 right: parent.right
                             }
                             onClicked: Wallpapers.setDirectory(quickDirButton.modelData.path)
-                            enabled: modelData.icon.length > 0
-                            toggled: Wallpapers.directory === Qt.resolvedUrl(modelData.path)
+                            enabled: modelData.enabled !== false
+                            toggled: Wallpapers.effectiveAbsDirs.includes(FileUtils.trimFileProtocol(Qt.resolvedUrl(modelData.path.replace(/~|(\$({?)HOME(}?))+/, Directories.home))))
                             colBackgroundToggled: Appearance.colors.colSecondaryContainer
                             colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
                             colRippleToggled: Appearance.colors.colSecondaryContainerActive
@@ -226,14 +184,14 @@ MouseArea {
                                 MaterialSymbol {
                                     color: quickDirButton.toggled ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer1
                                     iconSize: Appearance.font.pixelSize.larger
-                                    text: quickDirButton.modelData.icon
+                                    text: "folder"
                                     fill: quickDirButton.toggled ? 1 : 0
                                 }
                                 StyledText {
                                     Layout.fillWidth: true
                                     horizontalAlignment: Text.AlignLeft
                                     color: quickDirButton.toggled ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer1
-                                    text: quickDirButton.modelData.name
+                                    text: FileUtils.folderNameForPath(modelData.path)
                                 }
                             }
                         }

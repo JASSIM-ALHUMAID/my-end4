@@ -40,8 +40,7 @@ Variants {
         property int workspaceChunkSize: Config?.options.bar.workspaces.shown ?? 10
         property int totalWorkspaces: Math.ceil(lastWorkspaceId / workspaceChunkSize) * workspaceChunkSize
         // Wallpaper
-        property bool wallpaperIsVideo: Config.options.background.wallpaperPath.endsWith(".mp4") || Config.options.background.wallpaperPath.endsWith(".webm") || Config.options.background.wallpaperPath.endsWith(".mkv") || Config.options.background.wallpaperPath.endsWith(".avi") || Config.options.background.wallpaperPath.endsWith(".mov")
-        property string wallpaperPath: wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath
+        property string wallpaperPath: Config.options.background.wallpaperPath
         property bool wallpaperSafetyTriggered: {
             const enabled = Config.options.workSafety.enable.wallpaper;
             const sensitiveWallpaper = (CF.StringUtils.stringListContainsSubstring(wallpaperPath.toLowerCase(), Config.options.workSafety.triggerCondition.fileKeywords));
@@ -84,7 +83,7 @@ Variants {
             right: true
         }
         color: {
-            if (!bgRoot.wallpaperSafetyTriggered || bgRoot.wallpaperIsVideo)
+            if (!bgRoot.wallpaperSafetyTriggered)
                 return "transparent";
             return CF.ColorUtils.mix(Appearance.colors.colLayer0, Appearance.colors.colPrimary, 0.75);
         }
@@ -99,6 +98,12 @@ Variants {
 
         // Wallpaper zoom scale
         function updateZoomScale() {
+            if (Images.isValidVideoByName(bgRoot.wallpaperPath)) {
+                bgRoot.wallpaperWidth = bgRoot.screen.width;
+                bgRoot.wallpaperHeight = bgRoot.screen.height;
+                bgRoot.minSuitableScale = 1;
+                return;
+            }
             getWallpaperSizeProc.path = bgRoot.wallpaperPath;
             getWallpaperSizeProc.running = true;
         }
@@ -128,18 +133,28 @@ Variants {
             anchors.fill: parent
 
             // Wallpaper
-            StyledImage {
+            WallpaperTransition {
                 id: wallpaper
-                visible: opacity > 0 && !blurLoader.active
-                opacity: (status === Image.Ready && !bgRoot.wallpaperIsVideo) ? 1 : 0
-                cache: false
-                smooth: false
+
+                source: bgRoot.wallpaperSafetyTriggered ? "" : bgRoot.wallpaperPath
+                transitionType: Config.options.background.transition.type
+                transitionDuration: Config.options.background.transition.duration
+                waveCount: Config.options.background.transition.waveCount
+                stripeCount: Config.options.background.transition.stripeCount
+                honeycombSize: Config.options.background.transition.honeycombSize
+                fillColor: Config.options.background.transition.fillColor
+                transitionInterrupt: Config.options.background.transition.interrupt
+                transitionInterruptReplay: Config.options.background.transition.interruptReplay
+                transitionEasing: Config.options.background.transition.easing
+                fillMode: Config.options.background.fillMode
+
+                visible: !blurLoader.active
+                width: bgRoot.scaledWallpaperWidth
+                height: bgRoot.scaledWallpaperHeight
 
                 property int workspaceIndex: (bgRoot.monitor.activeWorkspace?.id ?? 1) - 1
                 property real middleFraction: 0.5
                 property real fraction: {
-                    // 0 - start of the picture
-                    // 1 - end of the picture
                     if (bgRoot.totalWorkspaces <= 1) {
                         return middleFraction;
                     }
@@ -167,35 +182,31 @@ Variants {
 
                 x: {
                     if (bgRoot.screen.width > width) {
-                        // Center the picture
                         return (bgRoot.screen.width - width) / 2;
                     }
-                    return - bgRoot.parallaxTotalPixelsX * usedFractionX;
+                    return -bgRoot.parallaxTotalPixelsX * usedFractionX;
                 }
                 y: {
                     if (bgRoot.screen.height > height) {
-                        // Center the picture
                         return (bgRoot.screen.height - height) / 2;
                     }
-                    return - bgRoot.parallaxTotalPixelsY * usedFractionY;
+                    return -bgRoot.parallaxTotalPixelsY * usedFractionY;
                 }
 
-                source: bgRoot.wallpaperSafetyTriggered ? "" : bgRoot.wallpaperPath
-                fillMode: Image.PreserveAspectCrop
                 Behavior on x {
+                    enabled: !wallpaper.transitioning
                     NumberAnimation {
                         duration: 600
                         easing.type: Easing.OutCubic
                     }
                 }
                 Behavior on y {
+                    enabled: !wallpaper.transitioning
                     NumberAnimation {
                         duration: 600
                         easing.type: Easing.OutCubic
                     }
                 }
-                width: bgRoot.scaledWallpaperWidth
-                height: bgRoot.scaledWallpaperHeight
             }
 
             Loader {

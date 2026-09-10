@@ -53,6 +53,258 @@ ContentPage {
     }
 
     ContentSection {
+        icon: "aspect_ratio"
+        title: Translation.tr("Wallpaper Fill Mode")
+
+        ConfigSelectionArray {
+            currentValue: Config.options.background.fillMode
+            onSelected: newValue => {
+                Config.options.background.fillMode = newValue;
+            }
+            options: [
+                { displayName: Translation.tr("Cover"), icon: "fit_screen", value: "cover" },
+                { displayName: Translation.tr("Fit"), icon: "fullscreen", value: "fit" },
+                { displayName: Translation.tr("Stretch"), icon: "swap_horiz", value: "stretch" },
+                { displayName: Translation.tr("Center"), icon: "crop_square", value: "center" },
+                { displayName: Translation.tr("Tile"), icon: "grid_view", value: "tile" }
+            ]
+        }
+    }
+
+    ContentSection {
+        icon: "schedule"
+        title: Translation.tr("Wallpaper Rotation")
+
+        ConfigSwitch {
+            buttonIcon: "autorenew"
+            text: Translation.tr("Auto-change wallpaper")
+            checked: Config.options.background.rotationEnabled
+            onCheckedChanged: {
+                Config.options.background.rotationEnabled = checked;
+            }
+        }
+
+        ConfigSlider {
+            visible: Config.options.background.rotationEnabled
+            text: Translation.tr("Interval (minutes)")
+            buttonIcon: "timer"
+            value: Config.options.background.rotationIntervalMinutes
+            from: 1
+            to: 1440
+            stopIndicatorValues: [5, 15, 30, 60, 120, 360, 720]
+            onValueChanged: {
+                Config.options.background.rotationIntervalMinutes = Math.round(value);
+            }
+        }
+
+        ContentSubsection {
+            visible: Config.options.background.rotationEnabled
+            title: Translation.tr("Advance order")
+
+            ConfigSelectionArray {
+                currentValue: Config.options.background.advanceOrder
+                onSelected: newValue => {
+                    Config.options.background.advanceOrder = newValue;
+                }
+                options: [
+                    { displayName: Translation.tr("Random"), icon: "shuffle", value: "random" },
+                    { displayName: Translation.tr("Next"), icon: "skip_next", value: "next" }
+                ]
+            }
+        }
+
+        ContentSubsection {
+            visible: Config.options.background.rotationEnabled
+            title: Translation.tr("Pool")
+
+            ConfigSelectionArray {
+                currentValue: Config.options.background.advancePool
+                onSelected: newValue => {
+                    Config.options.background.advancePool = newValue;
+                }
+                options: [
+                    { displayName: Translation.tr("All"), icon: "select_all", value: "all" },
+                    { displayName: Translation.tr("Images only"), icon: "image", value: "images" },
+                    { displayName: Translation.tr("Videos only"), icon: "videocam", value: "videos" }
+                ]
+            }
+        }
+    }
+
+    ContentSection {
+        icon: "videocam"
+        title: Translation.tr("Video Wallpapers")
+
+        ConfigSpinBox {
+            icon: "replay"
+            text: Translation.tr("Loop count (0 = infinite)")
+            value: Config.options.background.videoLoops
+            from: 0
+            to: 100
+            stepSize: 1
+            onValueChanged: {
+                Config.options.background.videoLoops = value;
+            }
+        }
+
+        ConfigSwitch {
+            buttonIcon: "volume_up"
+            text: Translation.tr("Play audio")
+            checked: Config.options.background.videoAudio
+            onCheckedChanged: {
+                Config.options.background.videoAudio = checked;
+            }
+        }
+    }
+
+    ContentSection {
+        icon: "transition_push"
+        title: Translation.tr("Wallpaper Transitions")
+
+        ConfigSwitch {
+            buttonIcon: "animation"
+            text: Translation.tr("Enable transitions")
+            checked: Config.options.background.transition.type !== "" && Config.options.background.transition.type !== "none"
+            onCheckedChanged: {
+                Config.options.background.transition.type = checked ? "fade" : "";
+            }
+        }
+
+        ContentSubsection {
+            title: Translation.tr("Transition type")
+            visible: Config.options.background.transition.type !== "" && Config.options.background.transition.type !== "none"
+
+            ConfigMultiSelectionArray {
+                currentValue: Config.options.background.transition.type
+                onSelected: newValue => {
+                    Config.options.background.transition.type = newValue;
+                }
+                options: [
+                    { displayName: Translation.tr("Fade"), icon: "blur_on", value: "fade" },
+                    { displayName: Translation.tr("Wipe"), icon: "swipe", value: "wipe" },
+                    { displayName: Translation.tr("Grow"), icon: "expand", value: "grow" },
+                    { displayName: Translation.tr("Outer"), icon: "contract", value: "outer" },
+                    { displayName: Translation.tr("Wave"), icon: "waves", value: "wave" },
+                    { displayName: Translation.tr("Diagonal"), icon: "north_east", value: "diagonal" },
+                    { displayName: Translation.tr("Stripes"), icon: "view_column", value: "stripes" },
+                    { displayName: Translation.tr("Zoom"), icon: "zoom_in", value: "zoom" },
+                    { displayName: Translation.tr("Honeycomb"), icon: "hexagon", value: "honeycomb" },
+                    { displayName: Translation.tr("Iris"), icon: "circle", value: "iris" },
+                    { displayName: Translation.tr("Pixelate"), icon: "grid_on", value: "pixelate" }
+                ]
+            }
+        }
+
+        ConfigSlider {
+            visible: Config.options.background.transition.type !== "" && Config.options.background.transition.type !== "none"
+            text: Translation.tr("Duration (ms)")
+            buttonIcon: "timer"
+            value: Config.options.background.transition.duration
+            from: 100
+            to: 3000
+            stopIndicatorValues: [500, 1000, 1500, 2000]
+            onValueChanged: {
+                Config.options.background.transition.duration = value;
+            }
+        }
+
+        ContentSubsection {
+            visible: Config.options.background.transition.type !== "" && Config.options.background.transition.type !== "none"
+            title: Translation.tr("Easing")
+
+            ConfigSelectionArray {
+                currentValue: Config.options.background.transition.easing
+                onSelected: newValue => {
+                    Config.options.background.transition.easing = newValue;
+                }
+                options: [
+                    { displayName: Translation.tr("In-Out Cubic"), icon: "trending_up", value: "inOutCubic" },
+                    { displayName: Translation.tr("Out Cubic"), icon: "trending_flat", value: "outCubic" },
+                    { displayName: Translation.tr("Out Expo"), icon: "speed", value: "outExpo" },
+                    { displayName: Translation.tr("Linear"), icon: "straight", value: "linear" },
+                    { displayName: Translation.tr("In Cubic"), icon: "trending_down", value: "inCubic" }
+                ]
+            }
+        }
+
+        ConfigSpinBox {
+            visible: Config.options.background.transition.type !== "" && Config.options.background.transition.type !== "none" && Config.options.background.transition.type.includes("wave")
+            icon: "graph_6"
+            text: Translation.tr("Wave count (0 = random)")
+            value: Config.options.background.transition.waveCount
+            from: 0
+            to: 8
+            stepSize: 1
+            onValueChanged: {
+                Config.options.background.transition.waveCount = value;
+            }
+        }
+
+        ConfigSpinBox {
+            visible: Config.options.background.transition.type !== "" && Config.options.background.transition.type !== "none" && Config.options.background.transition.type.includes("stripes")
+            icon: "view_column"
+            text: Translation.tr("Stripe count (0 = random)")
+            value: Config.options.background.transition.stripeCount
+            from: 0
+            to: 24
+            stepSize: 1
+            onValueChanged: {
+                Config.options.background.transition.stripeCount = value;
+            }
+        }
+
+        ContentSubsection {
+            visible: Config.options.background.transition.type !== "" && Config.options.background.transition.type !== "none" && Config.options.background.transition.type.includes("honeycomb")
+            title: Translation.tr("Honeycomb cell size")
+
+            ConfigSelectionArray {
+                currentValue: Config.options.background.transition.honeycombSize
+                onSelected: newValue => {
+                    Config.options.background.transition.honeycombSize = newValue;
+                }
+                options: [
+                    { displayName: Translation.tr("Tiny"), icon: "zoom_out", value: 0 },
+                    { displayName: Translation.tr("Small"), icon: "aspect_ratio", value: 1 },
+                    { displayName: Translation.tr("Medium"), icon: "select_all", value: 2 },
+                    { displayName: Translation.tr("Large"), icon: "fullscreen", value: 3 }
+                ]
+            }
+        }
+
+        ContentSubsection {
+            visible: Config.options.background.transition.type !== "" && Config.options.background.transition.type !== "none"
+            title: Translation.tr("When interrupted mid-transition")
+
+            ConfigSelectionArray {
+                currentValue: Config.options.background.transition.interrupt
+                onSelected: newValue => {
+                    Config.options.background.transition.interrupt = newValue;
+                }
+                options: [
+                    { displayName: Translation.tr("Freeze"), icon: "pause", value: "freeze" },
+                    { displayName: Translation.tr("Reverse"), icon: "swap_horiz", value: "reverse" }
+                ]
+            }
+        }
+
+        ContentSubsection {
+            visible: Config.options.background.transition.type !== "" && Config.options.background.transition.type !== "none" && Config.options.background.transition.interrupt === "freeze"
+            title: Translation.tr("Replay after freeze")
+
+            ConfigSelectionArray {
+                currentValue: Config.options.background.transition.interruptReplay
+                onSelected: newValue => {
+                    Config.options.background.transition.interruptReplay = newValue;
+                }
+                options: [
+                    { displayName: Translation.tr("Same transition"), icon: "replay", value: "same" },
+                    { displayName: Translation.tr("New random transition"), icon: "shuffle", value: "new" }
+                ]
+            }
+        }
+    }
+
+    ContentSection {
         id: settingsClock
         icon: "clock_loader_40"
         title: Translation.tr("Widget: Clock")
