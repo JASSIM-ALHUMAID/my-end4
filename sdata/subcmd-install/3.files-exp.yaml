@@ -78,7 +78,7 @@ patterns:
     to: "$XDG_CONFIG_HOME/Kvantum"
     mode: "sync"
   - from: "dots/.config/matugen"
-    to: "$XDG_CONFIG_HOME/matugen"
+    to: "$XDG_CONFIG_HOME/matugen-end4"
     mode: "sync"
   - from: "dots/.config/mpv"
     to: "$XDG_CONFIG_HOME/mpv"
